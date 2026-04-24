@@ -79,7 +79,7 @@ class AuthView(QWidget):
         token_title.setStyleSheet("font-weight: 600; font-size: 12px; color: #888888; margin-top: 8px;")
         layout.addWidget(token_title)
 
-        token_hint = QLabel("Use o token caso não seja assinante. Siga as instruções abaixo para obter o token de acesso.")
+        token_hint = QLabel("Use o token se preferir (ou se o login direto não funcionar). Siga as instruções abaixo para obter o token de acesso.")
         token_hint.setStyleSheet("color: #888888; font-size: 11px; font-style: italic; margin-left: 4px;")
         layout.addWidget(token_hint)
 
@@ -89,11 +89,14 @@ class AuthView(QWidget):
         self.token_form.setContentsMargins(4, 4, 0, 8)
         layout.addLayout(self.token_form)
 
-        self.credentials_title = QLabel("Opção 2: Login Direto (Assinantes)")
+        self.credentials_title = QLabel("Opção 2: Login Direto")
         self.credentials_title.setStyleSheet("font-weight: 600; font-size: 12px; color: #27ae60; margin-top: 8px;")
         layout.addWidget(self.credentials_title)
 
-        self.credentials_hint = QLabel("Assinantes podem fazer login diretamente, sem precisar obter o token manualmente.")
+        self.credentials_hint = QLabel(
+            "Use usuário/senha para o app capturar o token automaticamente. "
+            "Se houver 2FA/Captcha, habilite Emular Navegador."
+        )
         self.credentials_hint.setStyleSheet("color: #27ae60; font-size: 11px; font-style: italic; margin-left: 4px;")
         self.credentials_hint.setWordWrap(True)
         layout.addWidget(self.credentials_hint)
@@ -279,14 +282,20 @@ class AuthView(QWidget):
             self.save_password_checkbox.setChecked(False)
             self.save_email_checkbox.setToolTip("Disponível apenas para assinantes.")
             self.save_password_checkbox.setToolTip("Disponível apenas para assinantes.")
-            self.credentials_title.setStyleSheet("font-weight: 600; font-size: 12px; color: #888888; margin-top: 8px;")
-            self.credentials_hint.setText("Disponível apenas para assinantes. Vá em Configurações para ativar sua assinatura.")
-            self.credentials_hint.setStyleSheet("color: #888888; font-size: 11px; font-style: italic; margin-left: 4px;")
+            self.credentials_title.setStyleSheet("font-weight: 600; font-size: 12px; color: #27ae60; margin-top: 8px;")
+            self.credentials_hint.setText(
+                "Use usuário/senha para o app capturar o token automaticamente. "
+                "Se houver 2FA/Captcha, habilite Emular Navegador."
+            )
+            self.credentials_hint.setStyleSheet("color: #27ae60; font-size: 11px; font-style: italic; margin-left: 4px;")
         else:
             self.save_email_checkbox.setToolTip("")
             self.save_password_checkbox.setToolTip("")
             self.credentials_title.setStyleSheet("font-weight: 600; font-size: 12px; color: #27ae60; margin-top: 8px;")
-            self.credentials_hint.setText("Assinantes podem fazer login diretamente, sem precisar obter o token manualmente.")
+            self.credentials_hint.setText(
+                "Use usuário/senha para o app capturar o token automaticamente. "
+                "Se houver 2FA/Captcha, habilite Emular Navegador."
+            )
             self.credentials_hint.setStyleSheet("color: #27ae60; font-size: 11px; font-style: italic; margin-left: 4px;")
 
         self._rebuild_platform_combo()

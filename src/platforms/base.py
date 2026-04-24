@@ -83,10 +83,15 @@ class BasePlatform(ABC):
         """
         Determines whether to authenticate via token or via credentials.
 
-        If the user has the katomart.FULL permission and both username and
-        password are present, the provided credential_token_provider will be
-        used to obtain the platform token. Otherwise, a filled token is used
-        directly. Raises an error when neither option is viable.
+        When username/password are provided, the provided credential_token_provider
+        is used to obtain the platform token.
+
+        When browser emulation is enabled, the credential_token_provider is invoked
+        even if username/password are empty so the user can complete login/captcha
+        manually.
+
+        Otherwise, a filled token is used directly. Raises an error when neither
+        option is viable.
         """
 
         token = sanitize_token((credentials.get("token") or "").strip())
@@ -94,17 +99,16 @@ class BasePlatform(ABC):
         password = (credentials.get("password") or "").strip()
         use_browser_emulation = bool(credentials.get("browser_emulation"))
 
-        if self._settings.has_full_permissions:
-            if username and password:
-                return credential_token_provider(username, password, credentials)
+        if username and password:
+            return credential_token_provider(username, password, credentials)
 
-            if use_browser_emulation:
-                return credential_token_provider(username, password, credentials)
+        if use_browser_emulation:
+            return credential_token_provider(username, password, credentials)
 
         if token:
             return token
 
-        if self._settings.has_full_permissions and (username or password):
+        if username or password:
             raise ValueError("Informe usuário e senha completos ou utilize um token de acesso.")
 
         raise ValueError("Informe um token ou credenciais válidas para autenticação.")
@@ -170,27 +174,27 @@ class BasePlatform(ABC):
 
     @classmethod
     def membership_fields(cls) -> List[AuthField]:
-        """Returns the default username/password fields for subscribers."""
+        """Returns the default username/password fields."""
         return [
             AuthField(
                 name="username",
                 label="Usuário / Email",
                 placeholder="Digite o usuário da plataforma",
-                requires_membership=True,
+                requires_membership=False,
             ),
             AuthField(
                 name="password",
                 label="Senha",
                 field_type=AuthFieldType.PASSWORD,
                 placeholder="Digite a senha da plataforma",
-                requires_membership=True,
+                requires_membership=False,
             ),
             AuthField(
                 name="browser_emulation",
                 label="Emular Navegador (2FA/Captcha)",
                 field_type=AuthFieldType.CHECKBOX,
                 required=False,
-                requires_membership=True,
+                requires_membership=False,
             ),
         ]
 
